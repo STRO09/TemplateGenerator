@@ -1,0 +1,103 @@
+{
+  "name": "Next.js",
+  "modules": {
+    "socket": {
+      "name": "Sockets",
+      "implemented": true,
+      "providers": {
+        "socket.io": {
+          "name": "Socket.IO Client",
+          "implemented": true,
+          "dependencies": {
+            "npm": {
+              "socket.io-client": "^4.8.1"
+            }
+          },
+          "files": [
+            {
+              "from": "socket-client.js",
+              "to": "lib/socket/socket-client.js"
+            },
+            {
+              "from": "socket-events.js",
+              "to": "lib/socket/socket-events.js"
+            },
+            {
+              "from": "socket-provider.jsx",
+              "to": "providers/socket-provider.jsx"
+            },
+            {
+              "from": "use-socket.js",
+              "to": "hooks/use-socket.js"
+            }
+          ],
+          "integrations": [
+            {
+              "file": ".env.example",
+              "operation": "merge-env",
+              "entries": {
+                "NEXT_PUBLIC_SOCKET_URL": "http://localhost:3000"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "map": {
+      "name": "Maps & Geocoding",
+      "implemented": true,
+      "providers": {
+        "maptiler": {
+          "name": "MapTiler",
+          "implemented": true,
+          "dependencies": {
+            "npm": {
+              "@maptiler/sdk": "^4.1.0",
+              "@maptiler/geocoding-control": "^3.0.0"
+            }
+          },
+          "files": [
+            {
+              "from": "LocationSearch.jsx",
+              "to": "components/map/LocationSearch.jsx"
+            },
+            {
+              "from": "use-MapTiler.js",
+              "to": "hooks/use-MapTiler.js"
+            },
+            {
+              "from": "use-MapRoute.js",
+              "to": "hooks/use-MapRoute.js"
+            },
+            {
+              "from": "use-currentLocation.js",
+              "to": "hooks/use-currentLocation.js"
+            },
+            {
+              "from": "mapMarker.js",
+              "to": "utils/mapMarker.js"
+            },
+            {
+              "from": "mapRoute.js",
+              "to": "utils/mapRoute.js"
+            },
+            {
+              "from": "openRouteService-route.js",
+              "to": "app/api/routes/openRouteService/route.js"
+            }
+          ],
+          "integrations": [
+            {
+              "file": ".env.example",
+              "operation": "merge-env",
+              "entries": {
+                "NEXT_PUBLIC_MAPTILER_KEY": "YOUR_MAPTILER_KEY",
+                "OPENROUTESERVICE_KEY": "YOUR_OPENROUTESERVICE_KEY"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

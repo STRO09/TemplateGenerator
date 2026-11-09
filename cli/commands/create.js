@@ -16,36 +16,75 @@ export async function createCommand(args) {
   const { projectName, targetPath: projectPath } =
     await chooseProjectPath(requestedName);
 
-  // Never invent a default such as "server".
-  const serverDirectory =
-    options.serverName ?? (await ask("Server app folder name: ")).trim();
+  let clientDirectory = null;
+  let clientPath = null;
+  let clientStackRoot = null;
+  let clientModuleRegistry = null;
+  let selectedClientModules = {};
 
-  validateDirectoryName(serverDirectory, "server folder name");
+  if (client) {
+    clientDirectory =
+      options.clientName ?? (await ask("Client app folder name: ")).trim();
 
-  server.directoryName = serverDirectory;
+    validateDirectoryName(clientDirectory, "client folder name");
 
-  // The server template belongs inside its own named subfolder.
-  const serverPath = path.join(projectPath, serverDirectory);
+    client.directoryName = clientDirectory;
+    clientPath = path.join(projectPath, clientDirectory);
 
-  copyBaseTemplate(server, serverPath);
+    copyBaseTemplate(client, clientPath);
 
-  const stackRoot = getStackRoot(server);
+    clientStackRoot = getStackRoot(client);
 
-  const moduleRegistry = loadModuleRegistry(
-    "server",
-    server.frameworkKey,
-    server.apiFrameworkKey,
-    { optional: true },
-  );
+    clientModuleRegistry = loadModuleRegistry(
+      "client",
+      client.frameworkKey,
+      client.apiFrameworkKey,
+      { optional: true },
+    );
 
-  // Preserve module selection during create.
-  const selectedModules = moduleRegistry
-    ? await chooseModulesForCreate(moduleRegistry)
-    : {};
+    selectedClientModules = clientModuleRegistry
+      ? await chooseModulesForCreate(clientModuleRegistry)
+      : {};
+  }
+
+  let serverDirectory = null;
+  let serverPath = null;
+  let serverStackRoot = null;
+  let serverModuleRegistry = null;
+  let selectedServerModules = {};
+
+  if (server) {
+    serverDirectory =
+      options.serverName ?? (await ask("Server app folder name: ")).trim();
+
+    validateDirectoryName(serverDirectory, "server folder name");
+
+    if (clientDirectory && serverDirectory === clientDirectory) {
+      throw new Error("Client and server folder names must be different.");
+    }
+
+    server.directoryName = serverDirectory;
+    serverPath = path.join(projectPath, serverDirectory);
+
+    copyBaseTemplate(server, serverPath);
+
+    serverStackRoot = getStackRoot(server);
+
+    serverModuleRegistry = loadModuleRegistry(
+      "server",
+      server.frameworkKey,
+      server.apiFrameworkKey,
+      { optional: true },
+    );
+
+    selectedServerModules = serverModuleRegistry
+      ? await chooseModulesForCreate(serverModuleRegistry)
+      : {};
+  }
 
   const modules = {
-    client: {},
-    server: selectedModules,
+    client: selectedClientModules,
+    server: selectedServerModules,
   };
 
   const metadata = createProjectMetadata({
@@ -55,20 +94,31 @@ export async function createCommand(args) {
     modules,
   });
 
-  await integrateSelectedModules({
-    // package.json, module files, patches, and npm belong to this app.
-    targetPath: serverPath,
+  if (client) {
+    await integrateSelectedModules({
+      targetPath: clientPath,
+      metadataPath: projectPath,
+      stackRoot: clientStackRoot,
+      moduleRegistry: clientModuleRegistry,
+      selectedModules: selectedClientModules,
+      metadata,
+      askChoice,
+      installQuestion: server ? "Run npm install for client?" : "Run npm install?",
+    });
+  }
 
-    // The metadata belongs to the main project root.
-    metadataPath: projectPath,
-
-    stackRoot,
-    moduleRegistry,
-    selectedModules,
-    metadata,
-    askChoice,
-    installQuestion: "Run npm install?",
-  });
+  if (server) {
+    await integrateSelectedModules({
+      targetPath: serverPath,
+      metadataPath: projectPath,
+      stackRoot: serverStackRoot,
+      moduleRegistry: serverModuleRegistry,
+      selectedModules: selectedServerModules,
+      metadata,
+      askChoice,
+      installQuestion: client ? "Run npm install for server?" : "Run npm install?",
+    });
+  }
 
   console.log("");
   console.log("Project configuration:");
@@ -94,9 +144,13 @@ function parseCreateArguments(args) {
 
   const optionMap = {
     "-server": "server",
+    "--server": "server",
+    "--serverframework": "server",
     "--servername": "serverName",
     "--apiframework": "apiFramework",
     "-client": "client",
+    "--client": "client",
+    "--clientframework": "client",
     "--clientname": "clientName",
   };
 

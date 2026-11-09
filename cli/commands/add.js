@@ -74,19 +74,9 @@ export async function addCommand() {
 
   const { type, app } = selectedTarget;
 
-  // Client module registry and template resolution are not yet
-  // implemented by the server-specific loaders currently in use.
-  if (type === "client") {
+  if (!app.frameworkKey || (!app.apiFrameworkKey && !app.language)) {
     throw new Error(
-      "Adding client modules is not yet supported. " +
-      "The current module registry and template resolution flow " +
-      "supports server apps only.",
-    );
-  }
-
-  if (!app.frameworkKey || !app.apiFrameworkKey) {
-    throw new Error(
-      "The server stack configuration is incomplete. " +
+      `The ${type} stack configuration is incomplete. ` +
       "Check .templategen/project.json.",
     );
   }
@@ -96,7 +86,7 @@ export async function addCommand() {
   const targetPath = resolveInside(
     projectRoot,
     app.directoryName,
-    "Server app directory",
+    `${type} app directory`,
   );
 
   const packagePath = path.join(targetPath, "package.json");
@@ -107,17 +97,17 @@ export async function addCommand() {
   ) {
     throw new Error(
       `package.json not found: ${packagePath}\n` +
-      "Check the server directoryName in .templategen/project.json.",
+      `Check the ${type} directoryName in .templategen/project.json.`,
     );
   }
 
   const moduleRegistry = loadModuleRegistry(
-    "server",
+    type,
     app.frameworkKey,
-    app.apiFrameworkKey,
+    app.apiFrameworkKey || app.language,
   );
 
-  const existingModules = metadata.modules?.server ?? {};
+  const existingModules = metadata.modules?.[type] ?? {};
 
   const selectedModules = await chooseModulesForAdd(
     moduleRegistry,
@@ -132,7 +122,7 @@ export async function addCommand() {
   const updatedMetadata = mergeSelectedModules(
     metadata,
     selectedModules,
-    "server",
+    type,
   );
 
   const stackRoot = getStackRoot(app);

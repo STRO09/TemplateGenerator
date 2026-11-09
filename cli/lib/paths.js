@@ -36,16 +36,24 @@ export function resolveInside(root, relativePath, label = "Path") {
   return resolvedPath;
 }
 
-export function getStackRoot(server) {
-  if (!server?.frameworkKey || !server?.apiFrameworkKey) {
+export function getStackRoot(target) {
+  if (!target?.frameworkKey) {
     throw new Error(
-      "A supported server framework and API framework are required.",
+      "A supported framework is required.",
+    );
+  }
+
+  const subKey = target.apiFrameworkKey || target.language;
+
+  if (!subKey) {
+    throw new Error(
+      "A framework variant or language is required.",
     );
   }
 
   const stackRoot = resolveInside(
     KNOWLEDGEBASE_DIR,
-    path.join("templates", server.frameworkKey, server.apiFrameworkKey),
+    path.join("templates", target.frameworkKey, subKey),
     "Template stack",
   );
 
@@ -56,8 +64,8 @@ export function getStackRoot(server) {
   return stackRoot;
 }
 
-export function getBaseTemplatePath(server) {
-  const templatePath = path.join(getStackRoot(server), "base");
+export function getBaseTemplatePath(target) {
+  const templatePath = path.join(getStackRoot(target), "base");
 
   if (
     !fs.existsSync(templatePath) ||

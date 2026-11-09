@@ -72,13 +72,17 @@ export async function integrateSelectedModules({
       }
 
       // Strip failed modules so project.json only records what was actually applied.
-      if (failedModuleKeys.size > 0 && metadata?.modules?.server) {
+      if (failedModuleKeys.size > 0 && metadata?.modules) {
         metadata = {
           ...metadata,
           modules: {
-            ...metadata.modules,
+            client: Object.fromEntries(
+              Object.entries(metadata.modules.client ?? {}).filter(
+                ([key]) => !failedModuleKeys.has(key),
+              ),
+            ),
             server: Object.fromEntries(
-              Object.entries(metadata.modules.server).filter(
+              Object.entries(metadata.modules.server ?? {}).filter(
                 ([key]) => !failedModuleKeys.has(key),
               ),
             ),

@@ -44,7 +44,7 @@ Examples:
 With a project name, TemplateGen creates that folder inside the selected parent.
 Without a project name, the selected directory itself becomes the project root.
 Application folder names are prompted for when they are not supplied.
-Client scaffolding is not implemented yet.
+Supported client frameworks: next (JavaScript). TypeScript is coming soon.
 `);
 }
 

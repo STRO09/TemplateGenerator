@@ -49,7 +49,8 @@ The dogfooded Node.js + Express backend that powers the web UI and project gener
 
 ### cli/tech/
 
-- `node.js` — Configures the Node.js stack and selects its API framework.
+- `javascript/node.js` — Configures the Node.js stack and selects its API framework.
+- `javascript/next.js` — Configures the Next.js client stack.
 
 ## knowledgebase/
 
@@ -60,6 +61,16 @@ The dogfooded Node.js + Express backend that powers the web UI and project gener
 ### knowledgebase/registry/server/node/
 
 - `express.json` — Defines Express modules and providers, their dependencies, runtime file mappings, and the integrations to apply when modules are selected.
+
+### knowledgebase/registry/client/next/
+
+- `javascript.json` — Defines Next.js client modules, dependencies, and integrations.
+- `typescript.json` — Placeholder for upcoming Next.js TypeScript support.
+
+### knowledgebase/templates/next/javascript/
+
+- `base/` — Contains the starter Next.js App Router UI template with Tailwind CSS, components, hooks, and client/server API layers.
+- `modules/` — Contains optional client modules that can be added to a Next.js application (`socket`, `map`).
 
 ### knowledgebase/templates/node/express/
 

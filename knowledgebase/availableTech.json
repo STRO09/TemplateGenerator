@@ -3,7 +3,7 @@
     "languages": {
       "javascript": {
         "name": "JavaScript",
-        "implemented": false
+        "implemented": true
       },
       "typescript": {
         "name": "TypeScript",
@@ -19,10 +19,18 @@
       "next": {
         "name": "Next.js",
         "language": "javascript",
-        "implemented": false
+        "languages": ["javascript", "typescript"],
+        "canBeBoth": true,
+        "implemented": true
       }
     },
     "modules": {
+      "socket": {
+        "implemented": true
+      },
+      "map": {
+        "implemented": true
+      },
       "auth": {
         "implemented": false
       }
